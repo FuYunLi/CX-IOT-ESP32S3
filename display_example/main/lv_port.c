@@ -75,7 +75,6 @@ void st7789_hw_init(void)
     xl9555_pin_write(LCD_RST_IO | LCD_TP_RST_IO,0);
     vTaskDelay(pdMS_TO_TICKS(200));
     xl9555_pin_write(LCD_RST_IO | LCD_TP_RST_IO,1);
-    xl9555_pin_write(LCD_RST_IO,1);
     vTaskDelay(pdMS_TO_TICKS(200));
     
     st7789_i80_cfg_t st7789_config = {
@@ -88,7 +87,7 @@ void st7789_hw_init(void)
         .bus_width = 8,             //数据位宽
         .width = LCD_WIDTH,         //宽
         .height = LCD_HEIGHT,       //长
-        .spin = 3,                  //选择方向(0不旋转，1顺时针旋转90, 2旋转180，3顺时针旋转270)
+        .spin = ST7789_SPIN_90,     //选择屏方向(0不旋转，1顺时针旋转90, 2旋转180，3顺时针旋转270)
         .done_cb = lv_flush_done_cb,    //数据传输完成回调函数
         .cb_param = &disp_drv,          //回调函数参数
     };

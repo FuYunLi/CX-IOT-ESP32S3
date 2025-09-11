@@ -6,6 +6,15 @@
 
 typedef bool(*lcd_flush_done_cb)(esp_lcd_panel_io_handle_t panel_io, esp_lcd_panel_io_event_data_t *edata, void *user_ctx);
 
+//屏的放置方向
+typedef enum
+{
+    ST7789_SPIN_0,            //不旋转
+    ST7789_SPIN_90,           //顺时针90
+    ST7789_SPIN_180,          //顺时针180
+    ST7789_SPIN_270,          //顺时针270
+}ST7789_SPIN;
+
 typedef struct
 {
     gpio_num_t  cs;         //片选
@@ -17,7 +26,7 @@ typedef struct
     size_t      bus_width;  //数据位宽
     uint16_t    width;      //宽
     uint16_t    height;     //长
-    uint8_t     spin;       //选择方向(0不旋转，1顺时针旋转90, 2旋转180，3顺时针旋转270)
+    ST7789_SPIN     spin;       //选择方向(0不旋转，1顺时针旋转90, 2旋转180，3顺时针旋转270)
     lcd_flush_done_cb   done_cb;    //数据传输完成回调函数
     void*       cb_param;   //回调函数参数
 }st7789_i80_cfg_t;

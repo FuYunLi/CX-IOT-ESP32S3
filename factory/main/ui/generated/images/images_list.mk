@@ -1,0 +1,1 @@
+GEN_CSRCS += _sub_page_bak_RGB565A8_320x240.c _led_RGB565A8_25x25.c _logo_RGB565A8_25x15.c _wifi_RGB565A8_25x25.c

@@ -18,6 +18,7 @@ static i2s_chan_handle_t rx_handle = NULL;
 void init_speaker(gpio_num_t bclk,gpio_num_t ws,gpio_num_t dout,uint32_t sample_rate)
 {
     i2s_chan_config_t chan_cfg = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_1, I2S_ROLE_MASTER);
+    chan_cfg.auto_clear_after_cb = true;
     ESP_ERROR_CHECK(i2s_new_channel(&chan_cfg, &tx_handle, NULL));
     i2s_std_config_t i2s_rx_cfg ={
         .clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(sample_rate),

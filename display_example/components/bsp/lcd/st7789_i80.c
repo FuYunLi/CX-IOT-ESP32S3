@@ -123,21 +123,21 @@ esp_err_t st7789_i80_hw_init(st7789_i80_cfg_t* cfg)
 
     switch(cfg->spin)
     {
-        case 0:            //不旋转
+        case ST7789_SPIN_0:
             esp_lcd_panel_swap_xy(lcd_handle, false);
             esp_lcd_panel_mirror(lcd_handle, false, false); 
             break;
-        case 1:           //顺时针90
+        case ST7789_SPIN_90:
             esp_lcd_panel_swap_xy(lcd_handle, true);
-            esp_lcd_panel_mirror(lcd_handle, true, false);
+            esp_lcd_panel_mirror(lcd_handle, false, true);
             break;
-        case 2:   //顺时针180
+        case ST7789_SPIN_180:
             esp_lcd_panel_swap_xy(lcd_handle, false);
             esp_lcd_panel_mirror(lcd_handle, true, true);
             break;
-        case 3:   //顺时针270,（逆时针90）
+        case ST7789_SPIN_270:
             esp_lcd_panel_swap_xy(lcd_handle, true);
-            esp_lcd_panel_mirror(lcd_handle, false, true);
+            esp_lcd_panel_mirror(lcd_handle, true, false);
             break;
         default:break;
     }
