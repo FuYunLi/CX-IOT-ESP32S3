@@ -8,6 +8,7 @@
 #include "mqtt_client.h"
 #include "onenet_token.h"
 #include "onenet_dm.h"
+#include "onenet_ota.h"
 
 #define TAG     "onenet_mqtt"
 
@@ -19,6 +20,7 @@ static esp_mqtt_client_handle_t s_onenet_client = NULL;
 
 
 static void onenet_property_ack(const char* id,int code,const char* message);
+static void onenet_ota_ack(const char* id,int code,const char* message);
 static esp_err_t onenet_subscribe(void);
 
 /**
@@ -41,8 +43,10 @@ static void onenet_mqtt_event_handler(void* event_handler_arg,
             cJSON* property_js = onenet_property_upload_dm();
             char* data = cJSON_PrintUnformatted(property_js);
             onenet_post_property_data(data);
+            onenet_ota_upload_version();
             cJSON_free(data);
             cJSON_Delete(property_js);
+            set_app_vaild(true);
             break;
         case MQTT_EVENT_DISCONNECTED:   //连接断开
             ESP_LOGI(TAG, "Onenet mqtt disconnected");
@@ -71,6 +75,14 @@ static void onenet_mqtt_event_handler(void* event_handler_arg,
                 onenet_property_handle(property_js);
                 onenet_property_ack(cJSON_GetStringValue(id_js),200,"success");
                 cJSON_Delete(property_js);
+            }
+            else if(strstr(event->topic,"/ota/inform"))
+            {
+                cJSON *ota_js = cJSON_Parse(event->data);
+                cJSON *id_js = cJSON_GetObjectItem(ota_js,"id");
+                onenet_ota_ack(cJSON_GetStringValue(id_js),200,"success");
+                cJSON_Delete(ota_js);
+                onenet_ota_start();
             }
             break;
         case MQTT_EVENT_ERROR:
@@ -104,6 +116,27 @@ static void onenet_property_ack(const char* id,int code,const char* message)
 }
 
 /**
+ * 返回OTA确认
+ * @param code 错误码
+ * @param message 信息
+ * @return mqtt连接参数
+ */
+static void onenet_ota_ack(const char* id,int code,const char* message)
+{
+    char topic[128];
+    snprintf(topic,sizeof(topic),"$sys/%s/%s/ota/inform_reply",ONENET_PRODUCT_ID,ONENET_DEVICE_NAME);
+
+    cJSON *reply_js = cJSON_CreateObject();
+    cJSON_AddStringToObject(reply_js,"id",id);
+    cJSON_AddNumberToObject(reply_js,"code",code);
+    cJSON_AddStringToObject(reply_js,"message",message);
+    char* data = cJSON_PrintUnformatted(reply_js);
+    esp_mqtt_client_publish(s_onenet_client,topic,data,strlen(data),1,0); 
+    cJSON_free(data);
+    cJSON_Delete(reply_js);
+}
+
+/**
  * 启动mqtt连接
  * @param 无
  * @return 错误码
@@ -124,7 +157,7 @@ esp_err_t onenet_start(void)
     //密码，onenet平台使用token来作为密码，token直接使用dev_token_generate计算即可
     static char token[256];
     dev_token_generate(token, SIG_METHOD_SHA256, TM_EXPIRE_TIME, ONENET_PRODUCT_ID,
-         ONENET_DEVICE_NAME, ONENET_ACCESS_KEY);
+         NULL, ONENET_ACCESS_KEY);
     mqtt_client.credentials.authentication.password = token;
     //将鉴权信息打印出来
     ESP_LOGI(TAG,"onenet connect->clientId:%s,username:%s,password:%s",
@@ -187,6 +220,10 @@ esp_err_t onenet_subscribe(void)
     esp_mqtt_client_subscribe_single(s_onenet_client,topic,1);
     //订阅下行设置属性主题
     snprintf(topic,sizeof(topic),"$sys/%s/%s/thing/property/set",
+        ONENET_PRODUCT_ID,ONENET_DEVICE_NAME);
+    esp_mqtt_client_subscribe_single(s_onenet_client,topic,1);
+    //订阅OTA主题
+    snprintf(topic,sizeof(topic),"$sys/%s/%s/ota/inform",
         ONENET_PRODUCT_ID,ONENET_DEVICE_NAME);
     return esp_mqtt_client_subscribe_single(s_onenet_client,topic,1);
 }

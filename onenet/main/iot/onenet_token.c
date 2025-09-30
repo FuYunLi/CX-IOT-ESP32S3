@@ -328,8 +328,8 @@ static void calc_hmd(enum sig_method_e method,unsigned char* key,size_t key_len,
 
     mbedtls_md_init(&md_ctx);
     mbedtls_md_setup(&md_ctx, md_info, 1);
-    mbedtls_md_hmac_starts(&md_ctx,key,strlen((const char*)key));
-    mbedtls_md_hmac_update(&md_ctx,content,strlen((const char*)content));
+    mbedtls_md_hmac_starts(&md_ctx,key,key_len);
+    mbedtls_md_hmac_update(&md_ctx,content,content_len);
     mbedtls_md_hmac_finish(&md_ctx,output);
     mbedtls_md_free(&md_ctx);
 }
@@ -346,7 +346,6 @@ static void calc_hmd(enum sig_method_e method,unsigned char* key,size_t key_len,
 int32_t
 dev_token_generate(char* token, enum sig_method_e method, uint32_t exp_time, const char* product_id, const char* dev_name, const char* access_key)
 {
-
     uint8_t  base64_data[64] = { 0 };
     uint8_t  str_for_sig[64] = { 0 };
     uint8_t  sign_buf[128]   = { 0 };
@@ -438,4 +437,3 @@ dev_token_generate(char* token, enum sig_method_e method, uint32_t exp_time, con
 
     return 0;
 }
-

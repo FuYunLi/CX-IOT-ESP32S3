@@ -29,7 +29,7 @@ enum sig_method_e
     SIG_METHOD_SHA256
 };
 
-//计算onenet  token
+//计算onenet  设备token
 int32_t
 dev_token_generate(char* token, enum sig_method_e method, uint32_t exp_time, const char* product_id, const char* dev_name, const char* access_key);
 

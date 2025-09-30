@@ -54,7 +54,7 @@ static void audio_player_task(void* param)
     uint8_t *read_buf = malloc(tx_buf_len);     //从文件中读取的音频内存数据
     size_t rx_len = 0;                          //记录已播放的数据长度（字节）
     wav_header_t wav_header;                    //wav头
-    FILE *wav_file;
+    FILE *wav_file = NULL;
     AUDIO_PLAYER_STATE  state = AUDIO_PLAYER_STATE_IDLE;
     while(1)
     {

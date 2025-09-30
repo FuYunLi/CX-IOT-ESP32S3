@@ -104,7 +104,7 @@ esp_err_t ft6336u_hw_init(void)
     {
         .scl = GPIO_NUM_12,
         .sda = GPIO_NUM_13,
-        .fre = 200*1000,
+        .fre = 400*1000,
         .x_limit = LCD_HEIGHT,
         .y_limit = LCD_WIDTH,
     };

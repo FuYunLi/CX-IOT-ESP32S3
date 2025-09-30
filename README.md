@@ -22,6 +22,7 @@
 	cmd			————命令行
 	dht11		————DHT11温湿度传感器数据读取
 	display_example		————LVGL移植和st7789 80接口LCD驱动芯片代码
+	factory		————开发板出厂程序
 	helloworld	————基础程序，打印helloworld
 	ledc		————呼吸灯例程
 	mqtt		————mqtt例程
