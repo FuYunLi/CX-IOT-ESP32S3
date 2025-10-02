@@ -62,6 +62,7 @@ static esp_err_t http_client_event_handler(esp_http_client_event_t *evt)
                     copy_len = evt->data_len;
                 }
                 memcpy(&data_buff[data_buff_len],evt->data,copy_len);
+                data_buff_len += copy_len;
             }
             break;
         case HTTP_EVENT_ON_FINISH:    //会话完成事件
