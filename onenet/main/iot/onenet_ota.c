@@ -2,7 +2,6 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "freertos/semphr.h"
-#include "freertos/event_groups.h"
 #include "esp_http_client.h"
 #include "onenet_token.h"
 #include "onenet_mqtt.h"
@@ -19,12 +18,6 @@
 #define     ONENET_OTA_URL  "http://iot-api.heclouds.com/fuse-ota"
 //token合法时间戳
 #define     TOKEN_TIMESTAMP     1924833600
-//等待http返回的信号量
-static SemaphoreHandle_t    onenet_sem = NULL;
-//数据事件
-#define   HTTP_RECEIVE_DATA_BIT       BIT0 
-static EventGroupHandle_t   onenet_data_ev = NULL;
-
 //接收到的http 数据
 static uint8_t data_buff[MAX_DATA_BUFF];
 //接收到的http数据长度
@@ -68,13 +61,14 @@ static esp_err_t http_client_event_handler(esp_http_client_event_t *evt)
                 }
                 memcpy(&data_buff[data_buff_len],evt->data,copy_len);
                 data_buff_len += copy_len;
-                xEventGroupSetBits(onenet_data_ev,HTTP_RECEIVE_DATA_BIT);
             }
             break;
         case HTTP_EVENT_ON_FINISH:    //会话完成事件
+            data_buff_len = 0;
             break;
         case HTTP_EVENT_DISCONNECTED:    //断开事件
             //ESP_LOGI(TAG, "HTTP_EVENT_DISCONNECTED");
+            data_buff_len = 0;
             break;
         case HTTP_EVENT_REDIRECT:
             //ESP_LOGI(TAG, "HTTP_EVENT_REDIRECT");
@@ -100,6 +94,7 @@ static esp_err_t onenet_ota_http_connect(const char* url,esp_http_client_method_
 
     char* token = (char*)malloc(256);
     memset(token,0,256);
+    //user_token_generate(token,SIG_METHOD_SHA256,1924833600,USER_ID,USER_ACCESS_KEY);
     dev_token_generate(token,SIG_METHOD_SHA256,TOKEN_TIMESTAMP,ONENET_PRODUCT_ID,NULL,ONENET_ACCESS_KEY);
     ESP_LOGI(TAG,"user token:%s",token);
     //设置发送请求 
@@ -128,17 +123,13 @@ static esp_err_t onenet_ota_http_connect(const char* url,esp_http_client_method_
 esp_err_t onenet_ota_upload_version(void)
 {
     //格式：{"s_version":"V1.3", "f_version": "V2.0"}
-    if(!onenet_data_ev)
-        onenet_data_ev = xEventGroupCreate();
     char version_info[128];
     char url[256];
     esp_err_t ret = ESP_FAIL;
     const char* version = get_app_verion();
     snprintf(version_info,sizeof(version_info),"{\"s_version\":\"%s\", \"f_version\": \"%s\"}",version,version);
     snprintf(url,256,ONENET_OTA_URL"/%s/%s/version",ONENET_PRODUCT_ID,ONENET_DEVICE_NAME);
-    onenet_ota_http_connect(url,HTTP_METHOD_POST,version_info);
-    EventBits_t ev = xEventGroupWaitBits(onenet_data_ev,HTTP_RECEIVE_DATA_BIT,pdTRUE,pdFALSE,0);
-    if(ev == HTTP_RECEIVE_DATA_BIT)
+    if(ESP_OK == onenet_ota_http_connect(url,HTTP_METHOD_POST,version_info))
     {
         cJSON *root = cJSON_Parse((const char*)data_buff);
         if(root)
@@ -162,9 +153,7 @@ esp_err_t  onenet_ota_check_task(const char* type,const char* version)
     char url[256];
     esp_err_t ret = ESP_FAIL;
     snprintf(url,256,ONENET_OTA_URL"/%s/%s/check?type=%s&version=%s",ONENET_PRODUCT_ID,ONENET_DEVICE_NAME,type,version);
-    onenet_ota_http_connect(url,HTTP_METHOD_GET,NULL);
-    EventBits_t ev = xEventGroupWaitBits(onenet_data_ev,HTTP_RECEIVE_DATA_BIT,pdTRUE,pdFALSE,0);
-    if(ev == HTTP_RECEIVE_DATA_BIT)
+    if(ESP_OK == onenet_ota_http_connect(url,HTTP_METHOD_GET,NULL))
     {
         cJSON *root =  cJSON_Parse((const char*)data_buff);
         if(root)
@@ -208,9 +197,7 @@ esp_err_t onenet_ota_upload_status(int tid,int step)
     esp_err_t ret = ESP_FAIL;
     snprintf(url,256,ONENET_OTA_URL"/%s/%s/%d/status",ONENET_PRODUCT_ID,ONENET_DEVICE_NAME,tid);
     snprintf(payload,sizeof(payload),"{\"step\":%d}",step);
-    onenet_ota_http_connect(url,HTTP_METHOD_POST,payload);
-    EventBits_t ev = xEventGroupWaitBits(onenet_data_ev,HTTP_RECEIVE_DATA_BIT,pdTRUE,pdFALSE,0);
-    if(ev == HTTP_RECEIVE_DATA_BIT)
+    if(ESP_OK == onenet_ota_http_connect(url,HTTP_METHOD_POST,payload))
     {
         cJSON *root = cJSON_Parse((const char*)data_buff);
         if(root)
@@ -318,8 +305,6 @@ delete_ota_task:
  */
 void onenet_ota_start(void)
 {
-    if(!onenet_sem)
-        onenet_sem = xSemaphoreCreateBinary();
     if(ota_is_running)
         return;
     ota_is_running = true;
