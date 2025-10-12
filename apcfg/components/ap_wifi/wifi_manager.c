@@ -258,3 +258,12 @@ esp_err_t wifi_manager_connect(const char* ssid,const char* password)
     }
     return ESP_OK;
 }
+
+/** 是否已经连接了路由器
+ * @param 无
+ * @return 是/否
+*/
+bool wifi_manager_is_connect(void)
+{
+    return is_sta_connected;
+}

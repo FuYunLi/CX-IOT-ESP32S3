@@ -43,15 +43,15 @@ void lv_disp_init(void)
 {
     const size_t disp_buf_size = LCD_WIDTH*(LCD_HEIGHT/8);
     lv_color_t *disp1 = heap_caps_malloc(disp_buf_size*sizeof(lv_color_t),MALLOC_CAP_INTERNAL|MALLOC_CAP_DMA);
-    lv_color_t *disp2 = heap_caps_malloc(disp_buf_size*sizeof(lv_color_t),MALLOC_CAP_INTERNAL|MALLOC_CAP_DMA);
-    if(!disp1 || !disp2)
+    //lv_color_t *disp2 = heap_caps_malloc(disp_buf_size*sizeof(lv_color_t),MALLOC_CAP_INTERNAL|MALLOC_CAP_DMA);
+    if(!disp1)
     {
         ESP_LOGE(TAG,"disp buff malloc fail!");
         return;
     }
     disp_drv = lv_display_create(LCD_WIDTH,LCD_HEIGHT);
     lv_display_set_flush_cb(disp_drv, disp_flush);
-    lv_display_set_buffers(disp_drv, disp1, disp2, disp_buf_size*sizeof(lv_color_t), LV_DISPLAY_RENDER_MODE_PARTIAL);
+    lv_display_set_buffers(disp_drv, disp1, NULL, disp_buf_size*sizeof(lv_color_t), LV_DISPLAY_RENDER_MODE_PARTIAL);
 
 }
 void IRAM_ATTR indev_read(lv_indev_t * indev_drv, lv_indev_data_t * data)

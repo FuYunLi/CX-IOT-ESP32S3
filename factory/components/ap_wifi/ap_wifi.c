@@ -49,7 +49,8 @@ static char* initi_web_page_buffer(void)
         return NULL;
     }
     //打开html文件并且读取到内存中
-    char* page = (char*)malloc(st.st_size + 1);
+    //char* page = (char*)malloc(st.st_size + 1);
+    char* page = heap_caps_malloc(st.st_size + 1,MALLOC_CAP_SPIRAM);
     if(!page)
     {
         return NULL;

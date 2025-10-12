@@ -40,4 +40,10 @@ esp_err_t wifi_manager_scan(p_wifi_scan_callback f);
 */
 esp_err_t wifi_manager_connect(const char* ssid,const char* password);
 
+/** 是否已经连接了路由器
+ * @param 无
+ * @return 是/否
+*/
+bool wifi_manager_is_connect(void);
+
 #endif

@@ -198,6 +198,7 @@ static void scan_task(void* param)
     ESP_LOGI(TAG, "Total APs scanned = %u, actual AP number ap_info holds = %u", ap_count, number);
     if(callback)
         callback(number,ap_info);
+    free(ap_info);
     xSemaphoreGive(scan_sem);
     vTaskDelete(NULL);
 }
@@ -217,10 +218,15 @@ esp_err_t wifi_manager_scan(p_wifi_scan_callback f)
     {
         //清除上次的扫描信息
         esp_wifi_clear_ap_list();
+
         //启动一个扫描任务
-        if(pdTRUE == xTaskCreatePinnedToCore(scan_task,"scan",8192,f,3,NULL,0))
+        if(pdTRUE == xTaskCreatePinnedToCore(scan_task,"scan",4096,f,3,NULL,0))
+        {
+            ESP_LOGI(TAG,"scan_task create success!");
             return ESP_OK;
+        }
     }
+    ESP_LOGE(TAG,"scan error!");
     return ESP_FAIL;
 }
 

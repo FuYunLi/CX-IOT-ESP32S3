@@ -142,6 +142,7 @@ static void time_sync_notification_cb(struct timeval *tv)
     // 使用localtime将tv_sec转换为本地时间表示的tm结构体
     tm = localtime(&tv->tv_sec);
     set_home_time(&guider_ui,tm->tm_year+1900,tm->tm_mon+1,tm->tm_mday,tm->tm_hour,tm->tm_min,tm->tm_sec);
+    esp_sntp_stop();
 }
 
 //时间同步
